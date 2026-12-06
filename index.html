@@ -1,0 +1,591 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Heldenalbum</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:100vw;height:100vh;overflow:hidden;background:#0a0607;display:grid;place-items:center}
+  body{font-family:"Palatino Linotype","Book Antiqua",Georgia,serif;color:#33200f}
+  :root{--akzent:#4d1220}
+  body.allianz{--akzent:#152a55}
+  body.allianz #deckel,body.allianz #narbe{filter:hue-rotate(-112deg) saturate(.9)}
+  .reiter{position:absolute;left:1566px;width:128px;height:56px;border-radius:0 12px 12px 0;padding:3px 3px 3px 0;cursor:pointer;box-shadow:0 5px 10px #000}
+  .reiter span{display:flex;align-items:center;justify-content:center;height:100%;border-radius:0 10px 10px 0;background:#241a17;color:#d8c08c;font-size:13px;text-align:center;padding:0 4px}
+  .reiter.an span{background:var(--akzent);color:#fff0c4;font-weight:bold}
+  .pfeil{position:absolute;top:892px;width:54px;height:34px;border:0;background:none;cursor:pointer;font:26px Georgia;color:#7c5c2e;z-index:2}
+  #buehne{position:relative;width:1700px;height:1000px;flex:none}
+  .a{position:absolute}
+  .gold{background:linear-gradient(135deg,#fff3c9 0%,#c9a052 24%,#7a5826 46%,#f1d690 64%,#9b742f 82%,#e6c578 100%)}
+  .goldschrift{background:linear-gradient(180deg,#a87f35,#5d3f14 55%,#8e6a2a);-webkit-background-clip:text;background-clip:text;color:transparent}
+  #deckel{left:26px;top:26px;width:1548px;height:948px;border-radius:22px;
+    background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,0) 40%,rgba(0,0,0,.6)),url(bilder/leder.png) center/cover;
+    box-shadow:0 26px 60px #000,inset 0 2px 2px rgba(255,200,200,.18),inset 0 -4px 8px #000}
+  #narbe{left:26px;top:26px;width:1548px;height:948px;border-radius:22px;overflow:hidden;opacity:.42;mix-blend-mode:multiply}
+  .seite{top:62px;width:730px;height:876px;
+    background:radial-gradient(ellipse at 50% 42%,rgba(255,250,232,.35),rgba(176,134,72,.38) 105%),url(bilder/pergament.png) center/cover,#efe3c6;
+    background-blend-mode:normal,multiply,normal;box-shadow:0 8px 18px rgba(0,0,0,.65)}
+  #links{left:70px;border-radius:10px 3px 3px 10px}
+  #rechts{left:800px;border-radius:3px 10px 10px 3px}
+  .falz{top:62px;height:876px;width:90px;pointer-events:none}
+  .zier{border:2px solid #9b7634;outline:1px solid #b8934d;outline-offset:5px;pointer-events:none}
+  .titel{text-align:center;text-transform:uppercase;letter-spacing:7px}
+  .klein{text-align:center;font-size:15px;letter-spacing:4px;text-transform:uppercase;color:#7c5c2e}
+  .linie{height:12px;display:flex;align-items:center;gap:12px}
+  .linie i{flex:1;height:1.5px;background:linear-gradient(90deg,transparent,#9b7634)}
+  .linie i:last-child{transform:scaleX(-1)}
+  .linie b{width:10px;height:10px;transform:rotate(45deg)}
+  /* Karten */
+  .karte{width:128px;height:222px;border-radius:9px;padding:4px;box-shadow:0 5px 11px rgba(40,20,5,.5);cursor:pointer;transition:transform .15s}
+  .karte:hover{transform:translateY(-4px) scale(1.03)}
+  .normal{background:linear-gradient(135deg,#f4f6f8,#9aa3ad 35%,#5a636d 62%,#d7dde3)}
+  .selten{background:linear-gradient(135deg,#cfe7ff,#2f77d0 35%,#143a73 62%,#7db8ff)}
+  .episch{background:linear-gradient(135deg,#f0d6ff,#9a45d6 35%,#4a1778 62%,#d19bff)}
+  .legendaer{background:linear-gradient(135deg,#fff3c4,#e8a22a 30%,#9a4d08 58%,#ffd978 82%,#c97c14)}
+  .innen{position:relative;width:100%;height:100%;border-radius:6px;overflow:hidden;background:#f6ecd3;display:flex;flex-direction:column}
+  .platz{height:23px;background:#2a1712;color:#efdcb0;font-size:10.5px;letter-spacing:2px;text-transform:uppercase;text-align:center;line-height:23px;flex:none}
+  .bild{height:120px;flex:none;overflow:hidden;border-bottom:2px solid #9b7634;background:#f8efd9}
+  .bild img{width:100%;height:100%;object-fit:cover;transform:scale(1.12)}
+  .name{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:bold;font-size:13px;line-height:1.14;padding:0 5px;hyphens:manual}
+  .wert{height:21px;flex:none;border-top:1px solid #c3a467;font-size:11px;text-align:center;line-height:20px;color:#6d4f1f}
+  .plus{position:absolute;right:4px;top:109px;width:35px;height:35px;border-radius:50%;padding:2.5px;box-shadow:0 2px 5px rgba(0,0,0,.45)}
+  .plus span{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:var(--akzent);color:#ffe9b0;font-weight:bold;font-size:15px}
+  .legendaer .innen::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 38%,rgba(255,244,200,.75) 50%,transparent 62%);transform:translateX(-130%);animation:glanz 4.2s ease-in-out infinite}
+  @keyframes glanz{0%,55%{transform:translateX(-130%)}100%{transform:translateX(130%)}}
+  /* Grosse Karte */
+  #schleier{position:absolute;inset:0;background:rgba(8,3,4,.82);display:none;place-items:center;z-index:9;cursor:pointer}
+  #gross{width:470px;height:760px;border-radius:24px;padding:12px;box-shadow:0 30px 80px #000}
+  #gross .innen{border-radius:15px}
+  #gross .platz{height:52px;line-height:52px;font-size:19px;letter-spacing:6px}
+  #gross .bild{height:424px;border-bottom-width:4px}
+  #gross .bild img{transform:scale(1.08)}
+  #gross .name{flex:none;font-size:30px;padding:16px 26px 6px;line-height:1.15}
+  #gross .text{flex:1;display:flex;flex-direction:column;justify-content:center;text-align:center;padding:0 34px;font-size:19px;line-height:1.4}
+  #gross .text em{margin-top:10px;font-size:16px;color:#7a5b2c}
+  #gross .wert{height:50px;line-height:49px;font-size:18px;border-top-width:2px}
+  #gross .plus{width:92px;height:92px;right:16px;top:430px;padding:5px;z-index:2}
+  #gross .plus span{font-size:38px}
+  /* Glitzer-Sticker: Regenbogenfolie, Flitter, Funken, wandernder Glanz */
+  .holo{background:conic-gradient(from 20deg,#fff6c8,#ff9ecb,#b79bff,#7fd8ff,#9dffc4,#fff08a,#ffb36b,#ff9ecb,#9fd0ff,#fff6c8);
+    box-shadow:0 0 18px rgba(255,226,140,.75),0 10px 22px rgba(40,18,4,.55)}
+  .folie,.flitter,.glanz{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+  .folie{background:linear-gradient(115deg,rgba(255,60,150,.55) 0%,rgba(255,220,60,.35) 18%,rgba(60,255,190,.4) 34%,rgba(80,150,255,.5) 52%,rgba(200,90,255,.45) 68%,rgba(255,210,80,.35) 84%,rgba(255,60,150,.55) 100%);
+    background-size:220% 220%;mix-blend-mode:overlay;animation:folie 7s linear infinite alternate}
+  .flitter{background-size:240px 240px;mix-blend-mode:screen;animation:flimmern 2.4s ease-in-out infinite alternate}
+  .glanz{background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.55) 50%,transparent 60%);transform:translateX(-130%);animation:glanz 4.6s ease-in-out infinite}
+  .funke{position:absolute;pointer-events:none;background:#fffbe6;z-index:3;filter:drop-shadow(0 0 5px #ffe27a);
+    clip-path:polygon(50% 0,58% 42%,100% 50%,58% 58%,50% 100%,42% 58%,0 50%,42% 42%);animation:funkeln 2.2s ease-in-out infinite}
+  @keyframes folie{from{background-position:0% 0%}to{background-position:100% 100%}}
+  @keyframes flimmern{from{opacity:.35}to{opacity:.85}}
+  @keyframes funkeln{0%,100%{transform:scale(.45) rotate(0);opacity:.35}50%{transform:scale(1) rotate(20deg);opacity:1}}
+  .karte.legendaer{background:conic-gradient(from 200deg,#fff3c4,#ffb02e,#ff7fb0,#a98bff,#6fd6ff,#a8ffbf,#ffe66b,#ffb02e,#fff3c4);box-shadow:0 0 14px rgba(255,205,90,.85),0 5px 11px rgba(40,20,5,.5);position:absolute}
+  /* Grosse Sticker */
+  .sticker{position:absolute;padding:11px;border-radius:18px;cursor:pointer}
+  .sticker .flaeche{position:relative;width:100%;height:100%;border-radius:10px;overflow:hidden;background:radial-gradient(circle at 50% 38%,rgba(255,255,255,.14),rgba(0,0,0,.5)),var(--akzent);box-shadow:0 0 0 2.5px #fffdf2}
+  .sticker img{width:100%;height:100%;object-fit:cover;display:block}
+  .nummer{position:absolute;left:16px;top:16px;z-index:4;min-width:46px;height:46px;border-radius:23px;padding:0 8px;display:grid;place-items:center;font-weight:bold;font-size:18px;color:#ffe9b0;background:var(--akzent);box-shadow:0 0 0 2.5px #e6c578,0 3px 8px rgba(0,0,0,.6)}
+  .banner{position:absolute;left:14px;right:14px;bottom:14px;z-index:2;height:58px;line-height:54px;text-align:center;white-space:nowrap;overflow:hidden;padding:0 12px;border:2px solid #e6c578;border-radius:8px;background:var(--akzent);color:#ffe9b3;font-size:30px;letter-spacing:1px;box-shadow:0 4px 10px rgba(0,0,0,.6)}
+  .wahl{position:absolute;width:196px;height:206px;border-radius:10px;padding:5px;cursor:pointer;box-shadow:0 5px 11px rgba(40,20,5,.5);transition:transform .15s}
+  .wahl:hover{transform:translateY(-4px) scale(1.03)}
+  .wahl .flaeche{position:relative;width:100%;height:100%;border-radius:6px;overflow:hidden;background:var(--akzent)}
+  .wahl img{width:100%;height:100%;object-fit:cover;object-position:50% 12%;display:block}
+  .wahl .schild{position:absolute;left:0;right:0;bottom:0;padding:4px 4px 5px;text-align:center;background:rgba(20,10,8,.86);color:#ffe9b3;line-height:1.2}
+  .wahl .schild b{display:block;font-size:13px;white-space:nowrap;overflow:hidden}
+  .wahl .schild small{font-size:11px;color:#d9b97c}
+  .karte .folie,#gross .folie{mix-blend-mode:multiply;opacity:.55}
+  #gross .plus{top:366px}
+  .fehlt::before{content:"Bild folgt";position:absolute;inset:0;display:grid;place-items:center;font-size:14px;letter-spacing:3px;text-transform:uppercase;color:#b59a68;text-align:center}
+  .karte .flitter,#gross .flitter{mix-blend-mode:multiply}
+</style>
+</head>
+<body>
+<div id="buehne">
+  <div class="a" id="deckel"></div>
+  <svg class="a" id="narbe"><filter id="f"><feTurbulence type="fractalNoise" baseFrequency=".13" numOctaves="4" seed="3"/><feDiffuseLighting surfaceScale="2.4" lighting-color="#fff"><feDistantLight azimuth="225" elevation="55"/></feDiffuseLighting></filter><rect width="100%" height="100%" filter="url(#f)"/></svg>
+  <svg class="a" style="left:0;top:0" width="1600" height="1000" id="praegung">
+    <defs>
+      <linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3c9"/><stop offset=".3" stop-color="#c9a052"/><stop offset=".55" stop-color="#7a5826"/><stop offset=".78" stop-color="#f1d690"/><stop offset="1" stop-color="#8a6529"/></linearGradient>
+      <g id="eck">
+        <path d="M0 0H118C104 10 84 10 66 15C40 24 24 40 15 66C10 84 10 104 0 118Z" fill="url(#g)" stroke="#2b1805" stroke-width="1.5"/>
+        <path d="M8 8H76C48 14 14 48 8 76Z" fill="none" stroke="#4a300d" stroke-width="1.5"/>
+        <path d="M34 34C52 30 62 40 56 50C50 58 40 52 44 46M34 34C30 52 40 62 50 56" fill="none" stroke="#4a300d" stroke-width="2.4" stroke-linecap="round"/>
+        <circle cx="22" cy="22" r="7.5" fill="#6d1424" stroke="#fff0bd" stroke-width="2"/><circle cx="20" cy="20" r="2.2" fill="#ffb9c4"/>
+        <circle cx="84" cy="7" r="3" fill="#4a300d"/><circle cx="7" cy="84" r="3" fill="#4a300d"/>
+      </g>
+    </defs>
+    <g fill="none" stroke="url(#g)"><rect x="40" y="40" width="1520" height="920" rx="14" stroke-width="3"/><rect x="48" y="48" width="1504" height="904" rx="10" stroke-width="1"/></g>
+    <use href="#eck" transform="translate(26 26)"/><use href="#eck" transform="translate(1574 26) scale(-1 1)"/>
+    <use href="#eck" transform="translate(26 974) scale(1 -1)"/><use href="#eck" transform="translate(1574 974) scale(-1 -1)"/>
+  </svg>
+  <div class="a seite" id="links"></div>
+  <div class="a seite" id="rechts"></div>
+  <div class="a falz" style="left:710px;background:linear-gradient(90deg,transparent,rgba(60,32,10,.55))"></div>
+  <div class="a falz" style="left:800px;background:linear-gradient(270deg,transparent,rgba(60,32,10,.55))"></div>
+  <div class="a zier" style="left:92px;top:84px;width:686px;height:832px"></div>
+  <div class="a zier" style="left:822px;top:84px;width:686px;height:832px"></div>
+
+  <div id="inhalt"></div>
+  <div class="a" style="left:787px;top:58px;width:26px;height:912px;background:linear-gradient(90deg,#55410f,#d9b45c 45%,#8d6c22);clip-path:polygon(0 0,100% 0,100% 100%,50% 97%,0 100%);box-shadow:0 0 12px #000;opacity:.96"></div>
+
+  <div id="register"></div>
+  <button class="pfeil" style="left:110px" id="zurueck" title="zurück">❮</button><button class="pfeil" style="left:1436px" id="weiter" title="weiter">❯</button>
+  <div id="schleier"><div id="gross"></div></div>
+</div>
+<style>
+  /* Nur auf der Webseite: Namenssuche und leere Felder fuer alles, was noch fehlt */
+  body{padding-top:58px;box-sizing:border-box}
+  #leiste{position:fixed;top:0;left:0;right:0;height:58px;box-sizing:border-box;display:flex;gap:18px;align-items:center;justify-content:center;
+    background:#1a100c;border-bottom:2px solid #a8843f;color:#ffe9b3;font-size:16px;z-index:50;padding:0 12px;white-space:nowrap;overflow:hidden}
+  #leiste form{display:flex;gap:8px}
+  #leiste [hidden]{display:none}
+  #leiste #anmelden{background:#6441a5}
+  #wer{width:190px;padding:7px 10px;border-radius:7px;border:1.5px solid #a8843f;background:#fbf4e2;color:#2b1812;font:inherit}
+  #leiste button{padding:7px 16px;border-radius:7px;border:1.5px solid #e6c578;background:#54121f;color:#ffe9b0;font:inherit;cursor:pointer}
+  #heftinfo b{color:#fff3cf}
+  #hinweis{font-size:12px;color:#a98f63}
+  @media (max-width:900px){#hinweis{display:none}#leiste{gap:8px;font-size:13px}#wer{width:130px}}
+  .karte.leer,.sticker.leer{background:rgba(90,60,25,.13);border:2px dashed #9b7a45;box-shadow:none;box-sizing:border-box;cursor:default}
+  .karte.leer:hover{transform:none}
+  .leerfeld{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;color:#7c5c2e}
+  .leerfeld small{font-size:11px;letter-spacing:2px;text-transform:uppercase;padding:0 4px}
+  .leerfeld b{font-size:34px;opacity:.65}
+  .sticker.leer .leerfeld b{font-size:92px}
+  .sticker.leer .leerfeld span{font-size:20px;font-style:italic}
+  .sticker.leer .leerfeld small{font-size:16px;color:#4f3614}
+  .wahl .flaeche .leerfeld{padding-bottom:40px;box-sizing:border-box;color:#d9b97c}
+  .wahl .zahl{position:absolute;left:8px;top:8px;padding:2px 7px;border-radius:10px;background:rgba(20,10,8,.88);color:#ffe9b3;font-size:11px}
+  .mal{position:absolute;right:-5px;top:-7px;z-index:6;padding:1px 7px;border-radius:12px;background:#54121f;color:#fff0c4;border:1.5px solid #fff3cf;font-size:12px;font-weight:bold}
+  /* Gezogen, aber noch nicht eingeklebt: das Feld schimmert in der Farbe der Seltenheit (--s) */
+  [data-art]{--s:#f0c75e}
+  [data-art=selten]{--s:#2f93ff}
+  [data-art=episch]{--s:#ae46ff}
+  [data-art=legendaer]{--s:#ff8800}
+  .karte.leer.warte,.sticker.leer.warte{cursor:pointer;border:2.5px solid var(--s);animation:locken 1.8s ease-in-out infinite}
+  .karte.leer.warte:hover{transform:scale(1.06)}
+  .warte .leerfeld{position:relative;z-index:2;color:#4f3614}
+  .karte.warte .leerfeld .tipp{font-size:11px;letter-spacing:1px;text-transform:uppercase;font-weight:bold;color:#fff;background:#2b1812;border:1.5px solid var(--s);border-radius:20px;padding:3px 9px}
+  .sticker.warte .leerfeld .tipp{font-size:22px;font-style:normal;font-weight:bold;letter-spacing:2px;text-transform:uppercase;color:#fff;background:#2b1812;border:3px solid var(--s);border-radius:40px;padding:10px 26px}
+  .warteschein{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none}
+  .warteschein::before{content:"";position:absolute;inset:-30%;background:radial-gradient(circle,var(--s) 0,transparent 62%);opacity:.3;animation:atmen 1.8s ease-in-out infinite alternate}
+  .warteschein::after{content:"";position:absolute;inset:0;background:linear-gradient(112deg,transparent 34%,rgba(255,255,255,.35) 44%,#fff 50%,rgba(255,255,255,.35) 56%,transparent 66%);transform:translateX(-120%);animation:schweif 2.3s ease-in-out infinite}
+  .warteschein i{position:absolute;width:9%;aspect-ratio:1;background:#fff;filter:drop-shadow(0 0 4px var(--s));clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);animation:blinken 1.7s ease-in-out infinite both}
+  .sticker .warteschein i{width:6%}
+  @keyframes locken{0%,100%{box-shadow:0 0 5px 0 var(--s),inset 0 0 8px var(--s)}50%{box-shadow:0 0 20px 5px var(--s),inset 0 0 22px var(--s)}}
+  @keyframes atmen{from{opacity:.15;transform:scale(.8)}to{opacity:.5;transform:scale(1.05)}}
+  @keyframes schweif{0%{transform:translateX(-120%)}60%,100%{transform:translateX(120%)}}
+  @keyframes blinken{0%,100%{transform:scale(0) rotate(0)}50%{transform:scale(1) rotate(45deg)}}
+  .wahl.warte{animation:locken 1.8s ease-in-out infinite}
+  .neuzahl{position:absolute;right:-8px;top:-8px;z-index:7;min-width:24px;height:24px;padding:0 6px;border-radius:12px;display:grid;place-items:center;font:bold 13px Georgia,serif;color:#2b1812;background:radial-gradient(circle at 35% 30%,#fff7cf,#f0b62e);border:1.5px solid #fff;box-shadow:0 0 10px #ffcf4d;animation:huepfen 1.6s ease-in-out infinite}
+  .reiter .neuzahl{right:auto;left:-14px;top:50%;margin-top:-12px}
+  @keyframes huepfen{0%,100%{scale:1}50%{scale:1.18}}
+  /* Effekte beim Einkleben */
+  .klebering,.klebekorn,.andruck{position:absolute;pointer-events:none;z-index:31}
+  .klebering{border:5px solid var(--s);border-radius:16px;box-shadow:0 0 18px var(--s),inset 0 0 18px var(--s)}
+  .klebekorn{width:10px;height:10px;border-radius:50%;background:#fff;box-shadow:0 0 9px 4px var(--s)}
+  .andruck{overflow:hidden;border-radius:12px}
+  .andruck i{position:absolute;top:-20%;bottom:-20%;left:0;width:100%;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.75) 50%,transparent 65%)}
+</style>
+<div id="leiste">
+  <form id="suche"><input id="wer" placeholder="Dein Twitch-Name" maxlength="26" autocomplete="off" aria-label="Twitch-Name"><button>Heft öffnen</button></form>
+  <button id="anmelden" hidden>Mit Twitch anmelden</button>
+  <button id="abmelden" hidden>Abmelden</button>
+  <button id="allesknopf" hidden>Alles zeigen</button>
+  <button id="zumneuen" hidden>✨ Zum nächsten Neuen</button>
+  <span id="heftinfo">Lade die Hefte …</span>
+  <span id="hinweis">Gespeichert: Twitch-Name und Sticker. Löschen: !heftweg im Chat</span>
+</div>
+<script>
+const STAFFEL = '1';
+const MEISTER = '6943136cfc5218d6ec291c90b2512a0ad5c555a130b87ac9f2724e99f389f98d';          // nur der Fingerabdruck des Meister-Schluessels
+// online liegen die Hefte in einem eigenen Zweig, damit nicht jedes Pack die Seite neu baut
+const ONLINE = location.hostname.endsWith('.github.io');
+const QUELLE = ONLINE ? 'https://raw.githubusercontent.com/chillin1234/heldenalbum/daten/sammlung.json' : 'sammlung.json';    // bis zu 5 Minuten alt, dafuer unbegrenzt
+let meister = false, alles = false;     // alles = dein komplett freigeschaltetes Album
+// Anmelde-Server: dann gibt es jedes Heft nur fuer den, der damit bei Twitch angemeldet ist
+const SERVER = 'https://heldenalbum.chillinjokes.workers.dev', KENNUNG = 'qfjva2afxof5fsb2kjsbhi0gweyac1';
+const GESCHUETZT = !!SERVER && location.hostname !== '127.0.0.1';   // am eigenen PC bleibt die Vorschau offen
+const merke = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} };
+const lies = k => { try { return localStorage.getItem(k); } catch { return null; } };
+let marke = GESCHUETZT ? lies('twitch_marke') : null;
+(function zurueckVonTwitch() {          // Twitch haengt die Anmeldung hinter das # der Adresse
+  const p = new URLSearchParams(location.hash.slice(1));
+  if (!GESCHUETZT || !p.get('access_token')) return;
+  // nur annehmen, was dieser Browser selbst angefragt hat
+  if (p.get('state') && p.get('state') === lies('twitch_frage')) { marke = p.get('access_token'); merke('twitch_marke', marke); }
+  merke('twitch_frage', null);
+  history.replaceState(null, '', location.pathname);
+})();
+function anmelden() {
+  const frage = [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join('');
+  merke('twitch_frage', frage);
+  location.href = 'https://id.twitch.tv/oauth2/authorize?' + new URLSearchParams(
+    {client_id: KENNUNG, redirect_uri: 'https://chillin1234.github.io/heldenalbum/', response_type: 'token', scope: '', state: frage});
+}
+function abmelden() {
+  fetch('https://id.twitch.tv/oauth2/revoke', {method: 'POST', body: new URLSearchParams({client_id: KENNUNG, token: marke})})
+    .catch(() => {}).finally(() => { merke('twitch_marke', null); location.reload(); });
+}
+window.LEISTE = 58;
+let sammlung = null, wer = '';
+const loginVon = t => String(t || '').toLowerCase().replace(/[^a-z0-9_]/g, '').slice(0, 25);
+const heft = () => sammlung && Object.hasOwn(sammlung.hefte, wer) ? sammlung.hefte[wer] : null;
+const habe = nummer => heft()?.sticker?.[STAFFEL]?.[nummer] || 0;
+// Einkleben: was gezogen ist, bleibt so lange ein schimmerndes Feld, bis man es antippt (merkt sich dieser Browser)
+const klebeMerker = {};
+const klebeName = () => `geklebt:${STAFFEL}:${wer}`;
+function geklebt() {
+  const k = klebeName();
+  if (!klebeMerker[k]) { let l = []; try { l = JSON.parse(lies(k) || '[]'); } catch {} klebeMerker[k] = new Set(Array.isArray(l) ? l : []); }
+  return klebeMerker[k];
+}
+const speichereGeklebt = () => merke(klebeName(), JSON.stringify([...geklebt()]));
+const wartet = nummer => !alles && !!habe(nummer) && !geklebt().has(nummer);
+const sichtbar = nummer => alles || (!!habe(nummer) && !wartet(nummer));
+function raeumeGeklebt() {              // was nicht mehr im Heft ist (z. B. nach !heftweg), muss neu eingeklebt werden
+  if (!heft()) return;
+  const weg = [...geklebt()].filter(n => !habe(n));
+  weg.forEach(n => geklebt().delete(n));
+  if (weg.length) speichereGeklebt();
+}
+const nummernVon = s => s.kapitel ? [s.kapitel.nr] : [s.held.nr, ...s.held.items.map(i => i.nr)];
+const wartendeIn = seiten => seiten.flatMap(nummernVon).filter(wartet).length;
+window.istLeer = nummer => !sichtbar(nummer);
+const leerfeld = (oben, nummer, unten = '') => `<div class="leerfeld"><small>${oben}</small><b>${nummer}</b>${unten}</div>`;
+const mal = anzahl => anzahl > 1 ? `<i class="mal">×${anzahl}</i>` : '';
+
+const schein = () => '<div class="warteschein">' + [[14, 16], [74, 30], [28, 74], [68, 82]]
+  .map(([l, t], i) => `<i style="left:${l}%;top:${t}%;animation-delay:${i * .41}s"></i>`).join('') + '</div>';
+function machWartefeld(el, ding, oben, art, gross) {
+  el.classList.add('leer', 'warte'); el.dataset.art = art;
+  el.innerHTML = schein() + leerfeld(oben, ding.nr, `<span class="tipp">${gross ? 'Antippen zum Einkleben' : 'Einkleben'}</span>`);
+  el.setAttribute('role', 'button'); el.tabIndex = 0;
+  el.onclick = () => klebe(ding.nr);
+  el.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); klebe(ding.nr); } };
+}
+const neuzahl = (el, n) => n && el.insertAdjacentHTML('beforeend', `<i class="neuzahl" style="font-style:normal">${n}</i>`);
+
+// laeuft nach jeder Seite: alles, was nicht im Heft ist, wird zum leeren Feld, Ungeklebtes schimmert
+window.nachZeichnen = s => {
+  if (alles) return;
+  document.querySelectorAll('#register .reiter').forEach(r => {
+    const ziel = SEITEN[+r.dataset.ziel];
+    neuzahl(r, wartendeIn(ziel.kapitel ? SEITEN.filter(x => (x.kapitel || x.held).fraktion === ziel.kapitel.fraktion) : [ziel]));
+  });
+  const ding = s.kapitel || s.held, gross = document.getElementById('gross-sticker');
+  if (wartet(ding.nr)) {
+    gross.classList.remove('holo');
+    machWartefeld(gross, ding, ding.name, s.kapitel ? 'wappen' : 'held', true);
+  } else if (!habe(ding.nr) ) {
+    gross.classList.remove('holo'); gross.classList.add('leer');
+    gross.innerHTML = leerfeld(ding.name, ding.nr, '<span>Sticker fehlt noch</span>');
+  } else gross.insertAdjacentHTML('beforeend', mal(habe(ding.nr)));
+  if (s.kapitel) {
+    document.querySelectorAll('.wahl').forEach((w, i) => {
+      const h = HELDEN.filter(x => x.fraktion === ding.fraktion)[i], flaeche = w.querySelector('.flaeche');
+      const n = wartendeIn([{held: h}]);
+      if (n) { w.classList.add('warte'); w.dataset.art = wartet(h.nr) ? 'held' : 'normal'; neuzahl(w, n); }
+      if (!sichtbar(h.nr)) { flaeche.querySelector('img')?.remove(); flaeche.insertAdjacentHTML('afterbegin', leerfeld('Nr.', h.nr)); flaeche.firstElementChild.style.height = '100%'; }
+      flaeche.insertAdjacentHTML('beforeend', `<i class="zahl" style="font-style:normal">${h.items.filter(it => sichtbar(it.nr)).length} / ${h.items.length}</i>`);
+    });
+    return;
+  }
+  document.querySelectorAll('#karten .karte').forEach((k, i) => {
+    const it = ding.items[i];
+    if (wartet(it.nr)) { k.className = 'a karte'; return machWartefeld(k, it, it.platz, it.art); }
+    if (habe(it.nr)) return k.insertAdjacentHTML('beforeend', mal(habe(it.nr)));
+    k.className = 'a karte leer'; k.onclick = null; k.innerHTML = leerfeld(it.platz, it.nr);
+  });
+  const meine = ding.items.filter(it => sichtbar(it.nr)), feld = document.getElementById('karten').lastElementChild.firstElementChild.children;
+  feld[1].textContent = ding.erweitert ? meine.length : '+' + meine.reduce((a, it) => a + it.bonus, 0);
+  if (!ding.erweitert) feld[3].textContent = meine.reduce((a, it) => a + it.gold, 0).toLocaleString('de-DE') + ' Gold';
+  feld[4].textContent = `${meine.length} / ${ding.items.length}`;
+};
+
+function zeigeStand() {
+  const info = document.getElementById('heftinfo'), h = heft();
+  const offen = h && !alles ? wartendeIn(SEITEN) : 0;
+  document.getElementById('zumneuen').hidden = !offen;
+  document.getElementById('allesknopf').hidden = !meister || (alles && !marke);
+  document.getElementById('allesknopf').textContent = alles ? 'Mein Heft' : 'Alles zeigen';
+  document.getElementById('anmelden').hidden = !GESCHUETZT || !!marke;
+  document.getElementById('abmelden').hidden = !marke;
+  if (alles) info.textContent = 'Meisteransicht: alle Sticker freigeschaltet';
+  else if (GESCHUETZT && !marke) info.textContent = 'Melde dich an, um dein Heft zu sehen. Noch keins? Schreib !heft im Chat.';
+  else if (!sammlung) info.textContent = 'Die Hefte sind gerade nicht erreichbar.';
+  else if (!wer) info.textContent = 'Noch kein Heft? Schreib !heft im Chat.';
+  else if (!h) info.textContent = `Für „${wer}“ gibt es noch kein Heft. Schreib !heft im Chat (erscheint nach etwa 2 Minuten).`;
+  else {
+    const hat = Object.entries(h.sticker[STAFFEL] || {});
+    const glitzer = new Set([...KAPITEL.map(k => k.nr), ...HELDEN.flatMap(x => [x.nr, ...x.items.filter(i => i.art === 'legendaer').map(i => i.nr)])]);
+    const alle = KAPITEL.length + HELDEN.reduce((a, x) => a + 1 + x.items.length, 0);
+    info.innerHTML = 'Heft von <b></b> · ';
+    info.querySelector('b').textContent = h.name;
+    info.append(`${hat.length} / ${alle} Sticker · ${hat.filter(([n]) => glitzer.has(+n)).length} Glitzer · ${hat.reduce((a, [, z]) => a + z - 1, 0)} doppelt`);
+    if (offen) info.append(` · ${offen} ${offen === 1 ? 'wartet' : 'warten'} aufs Einkleben`);
+  }
+}
+function zumNeuen() {                   // die naechste Seite mit einem schimmernden Feld, ab der offenen
+  for (let i = 1; i <= SEITEN.length; i++) {
+    const z = (nr + i) % SEITEN.length;
+    if (wartendeIn([SEITEN[z]])) return blaettere(z);
+  }
+}
+function klebe(nummer) {
+  if (!wartet(nummer)) return;
+  geklebt().add(nummer); speichereGeklebt();
+  blaettere(nr); zeigeStand();            // Seite jetzt mit dem Sticker aufbauen, dann sein Hereinfliegen zeigen
+  const s = SEITEN[nr], i = s.held ? s.held.items.findIndex(x => x.nr === nummer) : -1;
+  const el = i < 0 ? document.getElementById('gross-sticker') : document.querySelectorAll('#karten .karte')[i];
+  const art = i < 0 ? (s.kapitel ? 'wappen' : 'held') : s.held.items[i].art;
+  einklebeBild(el, art, i < 0);
+}
+function einklebeBild(el, art, gross) {
+  if (!el || !el.animate) return;
+  const flug = el.cloneNode(true), eltern = el.parentNode;
+  [flug, ...flug.querySelectorAll('[id]')].forEach(x => x.removeAttribute('id'));
+  flug.style.zIndex = 30; flug.style.pointerEvents = 'none'; flug.style.transition = 'none';
+  el.style.visibility = 'hidden'; eltern.appendChild(flug);
+  const hoch = gross ? 1.32 : 1.75;
+  const lauf = flug.animate([
+    {offset: 0, opacity: 0, transform: `translate(0,-90px) scale(${hoch + .25}) rotate(-12deg)`, filter: 'drop-shadow(0 55px 28px rgba(0,0,0,.5)) brightness(1.3)', easing: 'ease-out'},
+    {offset: .16, opacity: 1},
+    {offset: .52, opacity: 1, transform: `translate(7px,-48px) scale(${hoch}) rotate(6deg)`, filter: 'drop-shadow(0 38px 22px rgba(0,0,0,.45)) brightness(1.12)', easing: 'cubic-bezier(.6,0,1,.55)'},
+    {offset: .74, transform: 'translate(0,0) scale(.93) rotate(-1.2deg)', filter: 'drop-shadow(0 1px 1px rgba(0,0,0,.4)) brightness(1)', easing: 'ease-out'},
+    {offset: .87, transform: 'translate(0,0) scale(1.045) rotate(.5deg)'},
+    {offset: 1, opacity: 1, transform: 'none', filter: 'none'}], {duration: 1050, fill: 'both'});
+  const lege = (klasse, x, y, b, h) => {
+    const d = document.createElement('div'); d.className = klasse; d.dataset.art = art;
+    d.style.cssText = `left:${x}px;top:${y}px;` + (b ? `width:${b}px;height:${h}px` : '');
+    eltern.appendChild(d); return d;
+  };
+  const x = el.offsetLeft, y = el.offsetTop, b = el.offsetWidth, h = el.offsetHeight;
+  setTimeout(() => {                     // jetzt trifft er die Seite
+    if (!el.isConnected) return;
+    const ring = lege('klebering', x, y, b, h);
+    ring.animate([{opacity: 1, transform: 'scale(1)'}, {opacity: 0, transform: `scale(${gross ? 1.2 : 1.55})`}], {duration: 620, easing: 'ease-out', fill: 'forwards'}).onfinish = () => ring.remove();
+    const mx = x + b / 2, my = y + h / 2, anzahl = art === 'normal' ? 14 : 28;
+    for (let k = 0; k < anzahl; k++) {
+      const w = k / anzahl * 6.283 + Math.random() * .5, r = .75 + Math.random() * .75;
+      const korn = lege('klebekorn', mx - 5, my - 5);
+      korn.animate([{transform: `translate(${Math.cos(w) * b * .4}px,${Math.sin(w) * h * .4}px) scale(1)`, opacity: 1},
+                    {transform: `translate(${Math.cos(w) * b * .6 * r + Math.cos(w) * 40}px,${Math.sin(w) * h * .6 * r + 45}px) scale(.1)`, opacity: 0}],
+                   {duration: 650 + Math.random() * 450, easing: 'cubic-bezier(.1,.7,.5,1)', fill: 'forwards'}).onfinish = () => korn.remove();
+    }
+    document.getElementById('buehne').animate([{translate: '0 0'}, {translate: '0 5px'}, {translate: '0 -2px'}, {translate: '0 0'}], {duration: 220});
+  }, 760);
+  lauf.onfinish = () => {                // flach streichen
+    flug.remove(); el.style.visibility = '';
+    if (!el.isConnected) return;
+    const druck = lege('andruck', x, y, b, h);
+    druck.appendChild(document.createElement('i')).animate([{transform: 'translateX(-110%)'}, {transform: 'translateX(110%)'}], {duration: 620, easing: 'ease-in-out', fill: 'forwards'}).onfinish = () => druck.remove();
+  };
+}
+function neuZeichnen() { raeumeGeklebt(); zeigeStand(); schleier.onclick(); blaettere(nr); }
+let letzter = null;
+function hole(adresse, kopf) {
+  return fetch(adresse, {cache: 'no-store', headers: kopf}).then(r => { if (!r.ok) throw r.status; return r.json(); });
+}
+function lade() {
+  if (GESCHUETZT) return ladeEigenes();
+  const frisch = ONLINE ? hole('https://api.github.com/repos/chillin1234/heldenalbum/contents/sammlung.json?ref=daten', {Accept: 'application/vnd.github.raw+json'}).catch(() => hole(QUELLE)) : hole(QUELLE);
+  frisch.then(d => {
+    if (letzter !== null && d.stand <= letzter) return;   // nie auf einen aelteren Stand zurueckfallen
+    letzter = d.stand; sammlung = d; neuZeichnen();
+  }).catch(() => { if (!sammlung) zeigeStand(); });
+}
+function ladeEigenes() {
+  if (!marke) { if (sammlung) return; sammlung = {stand: 0, hefte: {}}; return neuZeichnen(); }
+  hole(SERVER + '/heft', {Authorization: 'Bearer ' + marke}).then(d => {
+    if (letzter !== null && d.stand <= letzter) return;
+    letzter = d.stand; sammlung = d; wer = alles ? '' : d.login; neuZeichnen();
+  }).catch(fehler => {
+    if (fehler === 401) { marke = null; merke('twitch_marke', null); sammlung = null; wer = ''; letzter = null; return ladeEigenes(); }
+    if (!sammlung) zeigeStand();
+  });
+}
+addEventListener('DOMContentLoaded', () => {
+  const p = new URLSearchParams(location.hash.slice(1));
+  wer = GESCHUETZT ? '' : loginVon(p.get('name'));      // geschuetzt zaehlt nur die Anmeldung
+  document.getElementById('suche').hidden = GESCHUETZT;
+  document.getElementById('anmelden').onclick = anmelden;
+  document.getElementById('abmelden').onclick = abmelden;
+  document.getElementById('zumneuen').onclick = zumNeuen;
+  if (GESCHUETZT) document.getElementById('hinweis').textContent = 'Nur du siehst dein Heft. Löschen: !heftweg im Chat';
+  document.getElementById('wer').value = wer;
+  document.getElementById('suche').onsubmit = e => {
+    e.preventDefault();
+    wer = loginVon(document.getElementById('wer').value);
+    alles = meister && !wer;
+    history.replaceState(null, '', wer ? '#name=' + wer : location.pathname);
+    neuZeichnen(); lade();
+  };
+  addEventListener('hashchange', () => location.reload());
+  document.getElementById('allesknopf').onclick = () => {
+    if (alles) { alles = false; wer = sammlung?.login || ''; return neuZeichnen(); }
+    alles = true; wer = ''; document.getElementById('wer').value = '';
+    history.replaceState(null, '', location.pathname); neuZeichnen();
+  };
+  pruefeSchluessel(p.get('meister')).then(ok => { if (!ok) return; meister = true; alles = GESCHUETZT ? !marke || !!p.get('meister') : !wer; if (alles) wer = ''; neuZeichnen(); });
+  lade(); setInterval(() => { if (!document.hidden) lade(); }, 90000);
+});
+// Meister-Schluessel: einmal per Link oeffnen, danach merkt ihn sich der Browser
+async function pruefeSchluessel(neu) {
+  let gemerkt = null;
+  try { gemerkt = localStorage.getItem('meister'); } catch {}
+  for (const k of [neu, gemerkt]) {
+    if (!k || !crypto.subtle) continue;
+    const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(k));
+    if ([...new Uint8Array(d)].map(b => b.toString(16).padStart(2, '0')).join('') !== MEISTER) continue;
+    try { localStorage.setItem('meister', k); } catch {}
+    return true;
+  }
+  return false;
+}
+// Pfeiltasten im Namensfeld sollen nicht umblaettern
+addEventListener('keydown', e => { if (e.target.id === 'wer') e.stopImmediatePropagation(); }, true);
+</script>
+<script src="helden.js"></script>
+<script>
+const NAMEN = {normal:'normal', selten:'selten', episch:'episch', legendaer:'legendär'};
+const ROEMISCH = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
+const $ = id => document.getElementById(id);
+// Seitenfolge: je Fraktion eine Kapitel-Doppelseite, danach ihre Helden
+const SEITEN = KAPITEL.flatMap(k => [{kapitel: k}, ...HELDEN.filter(h => h.fraktion === k.fraktion).map(h => ({held: h}))]);
+let nr = 0;
+
+// Flitterkoerner einmal zeichnen (fester Zufall, damit das Buch immer gleich aussieht)
+const FLITTER = (() => {
+  const c = document.createElement('canvas'); c.width = c.height = 240;
+  const x = c.getContext('2d'); let z = 7;
+  const w = () => (z = (z * 16807) % 2147483647) / 2147483647;
+  const farben = ['#ffffff', '#ffe27a', '#ff9ecb', '#8fe0ff', '#b6ffcb', '#d3b0ff'];
+  for (let i = 0; i < 420; i++) {
+    x.fillStyle = farben[Math.floor(w() * farben.length)]; x.globalAlpha = .25 + w() * .75;
+    const g = w() < .06 ? 2.6 : .5 + w() * 1.1;
+    x.beginPath(); x.arc(w() * 240, w() * 240, g, 0, 7); x.fill();
+  }
+  return `url(${c.toDataURL()})`;
+})();
+const FUNKEN = [[8, 14, 26], [86, 9, 18], [91, 46, 30], [6, 63, 16], [78, 80, 22], [30, 5, 14]];
+function glitzere(el, anzahl = 6) {
+  const flaeche = el.querySelector('.flaeche, .bild');
+  flaeche.style.position = 'relative';
+  flaeche.insertAdjacentHTML('beforeend', `<div class="folie"></div><div class="flitter" style="background-image:${FLITTER.replace(/"/g, '')}"></div><div class="glanz"></div>`);
+  FUNKEN.slice(0, anzahl).forEach(([l, t, g], i) => el.insertAdjacentHTML('beforeend',
+    `<i class="funke" style="left:calc(${l}% - ${g / 2}px);top:calc(${t}% - ${g / 2}px);width:${g}px;height:${g}px;animation-delay:${i * .37}s"></i>`));
+}
+const bild = (quelle, stil = '') => `<img src="${quelle}" style="${stil}" onerror="this.parentNode.classList.add('fehlt');this.remove()">`;
+const innen = (it, gross) => `<div class="innen"><div class="platz">${it.platz}</div><div class="bild">${bild(it.bild)}</div>
+  ${it.bonus ? `<div class="plus gold"><span>+${it.bonus}</span></div>` : ''}<div class="name">${it.name}</div>
+  ${gross ? `<div class="text">${it.bonus ? `+${it.bonus}. ` : ''}${it.wirkung}<em>${it.spruch}</em></div>` : ''}
+  <div class="wert">${[gross || !it.gold ? `Nr. ${it.nr}` : '', gross ? NAMEN[it.art] : '', it.gold ? `${it.gold} Gold` : ''].filter(Boolean).join(' · ')}</div></div>`;
+const ort = i => `left:${833 + (i % 5) * 134}px;top:${186 + Math.floor(i / 5) * 232}px`;
+function passeSchrift(el, min) {
+  let g = parseFloat(getComputedStyle(el).fontSize);
+  while (g > min && (el.scrollWidth > el.clientWidth || el.scrollHeight > el.clientHeight)) el.style.fontSize = (g -= .5) + 'px';
+}
+const kopf = (links, unter, rechts) => `
+  <div class="a titel goldschrift" style="left:92px;top:100px;width:686px;font-size:40px;font-weight:bold">${links}</div>
+  <div class="a klein" style="left:92px;top:152px;width:686px">${unter}</div>
+  <div class="a linie" style="left:240px;top:178px;width:390px"><i></i><b class="gold"></b><i></i></div>
+  <div class="a titel goldschrift" style="left:822px;top:104px;width:686px;font-size:30px;font-weight:bold">${rechts}</div>
+  <div class="a linie" style="left:970px;top:154px;width:390px"><i></i><b class="gold"></b><i></i></div>
+  <div class="a klein" style="left:92px;top:882px;width:686px;font-size:13px">${nr * 2 + 1}</div>
+  <div class="a klein" style="left:822px;top:882px;width:686px;font-size:13px">${nr * 2 + 2}</div>`;
+const grosserSticker = (stil, quelle, nummer, name, fit) => `<div class="sticker holo" id="gross-sticker" style="${stil}">
+  <div class="flaeche">${bild(quelle, fit)}</div><div class="nummer">${nummer}</div><div class="banner" id="bannername">${name}</div></div>`;
+
+function kapitelSeite(k) {
+  const helden = HELDEN.filter(h => h.fraktion === k.fraktion), roemisch = ROEMISCH[KAPITEL.indexOf(k)] || KAPITEL.indexOf(k) + 1;
+  const nummern = [k.nr, ...helden.flatMap(h => [h.nr, ...h.items.map(i => i.nr)])].sort((a, b) => a - b);
+  // spaeter angehaengte Sticker haben Nummern ausser der Reihe: dann nur die Anzahl nennen
+  const bereich = nummern.at(-1) - nummern[0] === nummern.length - 1 ? `Sticker ${nummern[0]}–${nummern.at(-1)}` : `${nummern.length} Sticker`;
+  const inhalt = k.erweitert ? `${helden.length} ${helden.length === 1 ? 'Seite' : 'Seiten'}`
+    : `1 Wappen · ${helden.length} Helden · ${helden.reduce((a, h) => a + h.items.length, 0)} Ausrüstungen`;
+  $('inhalt').innerHTML = kopf(k.titel, `Kapitel ${roemisch}`, k.rechts || 'Die Helden') +
+    grosserSticker('left:200px;top:200px;width:470px;height:574px', k.bild, k.nr, k.name, 'object-position:50% 35%') +
+    `<div class="a" style="left:140px;top:800px;width:590px;text-align:center;font-size:20px;font-style:italic;line-height:1.4">„${k.motto}“</div>
+     <div class="a klein" style="left:822px;top:850px;width:686px;font-size:13px">${bereich} · ${inhalt}</div>
+     <div id="wahlen"></div>`;
+  helden.forEach((h, i) => {
+    const w = document.createElement('div'); w.className = 'wahl gold';
+    w.style.cssText = `left:${851 + (i % 3) * 216}px;top:${188 + Math.floor(i / 3) * 218}px`;
+    w.innerHTML = `<div class="flaeche">${bild(h.bild)}<div class="schild"><b>${h.name}</b><small>${h.zeile || `${h.volk} · ${h.klasse}`}</small></div></div>`;
+    w.onclick = () => blaettere(SEITEN.findIndex(s => s.held === h)); $('wahlen').appendChild(w);
+    passeSchrift(w.querySelector('b'), 9);
+  });
+  glitzere($('gross-sticker'));
+}
+
+function heldSeite(h) {
+  const summe = h.items.reduce((s, i) => s + i.bonus, 0), wert = h.items.reduce((s, i) => s + i.gold, 0);
+  $('inhalt').innerHTML = kopf('Heldenalbum', h.kopf || `${h.fraktion === 'horde' ? 'Horde' : 'Allianz'} · ${h.klasse}`, h.rechts || 'Ausrüstung') +
+    grosserSticker('left:232px;top:198px;width:406px;height:576px', h.bild, h.nr, h.name, 'object-position:50% 40%') +
+    `<div class="a klein" style="left:92px;top:788px;width:686px;color:#4f3614">${h.erweitert ? h.unter : `${h.volkspott} · ${h.spott}`}</div>
+     <div class="a" style="left:140px;top:818px;width:590px;text-align:center;font-size:16px;line-height:1.45">${h.erweitert ? h.text : `<b>Volk:</b> ${h.volktext}<br><b>Klasse:</b> ${h.klassentext}`}</div>
+     <div id="karten"></div>`;
+  h.items.forEach((it, i) => {
+    const k = document.createElement('div');
+    k.className = `a karte ${it.art}`; k.style.cssText = ort(i); k.innerHTML = innen(it);
+    k.onclick = () => zeige(i); $('karten').appendChild(k);
+    if (it.art === 'legendaer') glitzere(k, 3);
+  });
+  $('karten').insertAdjacentHTML('beforeend', `<div class="a gold" style="${ort(h.items.length)};width:128px;height:222px;border-radius:9px;padding:4px;box-shadow:0 5px 11px rgba(40,20,5,.5)">
+    <div style="height:100%;border-radius:6px;background:radial-gradient(circle at 50% 38%,rgba(255,255,255,.14),rgba(0,0,0,.45)),var(--akzent);color:#ffe9b3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center">
+    <div style="font-size:11px;letter-spacing:3px">${h.erweitert ? 'GESAM&shy;MELT' : 'HELDEN&shy;WERT'}</div><div style="font-size:58px;font-weight:bold;line-height:1">${h.erweitert ? h.items.length : `+${summe}`}</div>
+    <div style="width:70px;height:1.5px;background:#c9a052"></div><div style="font-size:14px">${h.erweitert ? 'Karten' : `${wert.toLocaleString('de-DE')} Gold`}</div><div style="font-size:12px;color:#d9b97c">${h.items.length} / ${h.items.length}</div></div></div>`);
+  document.querySelectorAll('.karte .platz').forEach(e => { e.style.whiteSpace = 'nowrap'; passeSchrift(e, 7); });
+  document.querySelectorAll('.karte .name').forEach(e => passeSchrift(e, 9));
+  glitzere($('gross-sticker'));
+}
+
+function blaettere(neu) {
+  nr = (neu + SEITEN.length) % SEITEN.length;
+  const s = SEITEN[nr];
+  const fraktion = (s.kapitel || s.held).fraktion, band = KAPITEL.find(k => k.fraktion === fraktion);
+  document.body.className = fraktion;
+  // Erweiterungen bringen ihre eigene Farbe mit; Horde und Allianz stehen im Stil
+  band.farbe ? document.body.style.setProperty('--akzent', band.farbe) : document.body.style.removeProperty('--akzent');
+  ['deckel', 'narbe'].forEach(id => { if ($(id)) $(id).style.filter = band.erweitert ? `hue-rotate(${band.leder}deg) saturate(.9)` : ''; });
+  s.kapitel ? kapitelSeite(s.kapitel) : heldSeite(s.held);
+  passeSchrift($('bannername'), 18);
+  register();
+  window.nachZeichnen?.(s);  // Webseite: Fehlendes ausblenden
+}
+function register() {
+  const s = SEITEN[nr], fraktion = (s.kapitel || s.held).fraktion;
+  $('register').innerHTML = '';
+  const reiter = (y, hoehe, text, an, ziel) => {
+    const r = document.createElement('div'); r.className = 'reiter gold' + (an ? ' an' : ''); r.style.top = y + 'px'; r.style.height = hoehe + 'px';
+    r.innerHTML = `<span>${text}</span>`; r.dataset.ziel = ziel; r.onclick = () => blaettere(ziel); $('register').appendChild(r);
+  };
+  const kapitel = f => SEITEN.findIndex(x => x.kapitel?.fraktion === f);
+  // oben die Kapitel, darunter die Seiten des offenen Kapitels; bei vielen Kapiteln ruecken die Reiter zusammen
+  const oben = Math.min(62, 440 / KAPITEL.length);
+  KAPITEL.forEach((k, i) => reiter(96 + i * oben, oben - 6, (k.register || k.fraktion).toUpperCase(), fraktion === k.fraktion, kapitel(k.fraktion)));
+  const ab = Math.max(250, 96 + KAPITEL.length * oben + 30), seiten = SEITEN.filter(x => x.held?.fraktion === fraktion);
+  const schritt = Math.min(70, (966 - ab) / Math.max(1, seiten.length));
+  seiten.forEach((x, i) => reiter(ab + i * schritt, Math.min(56, schritt - 5), x.held.klasse, x === s, SEITEN.indexOf(x)));
+}
+const schleier = $('schleier'), gross = $('gross');
+function zeige(i) {
+  const it = SEITEN[nr].held.items[i];
+  if (window.istLeer?.(it.nr)) return;
+  gross.className = it.art; gross.innerHTML = innen(it, true); schleier.style.display = 'grid';
+  if (it.art === 'legendaer') { gross.classList.add('holo'); gross.style.position = 'relative'; glitzere(gross); }
+  passeSchrift(gross.querySelector('.platz'), 12);
+  passeSchrift(gross.querySelector('.name'), 20);
+}
+schleier.onclick = () => schleier.style.display = 'none';
+$('zurueck').onclick = () => blaettere(nr - 1);
+$('weiter').onclick = () => blaettere(nr + 1);
+addEventListener('keydown', e => { if (e.key === 'ArrowRight') blaettere(nr + 1); if (e.key === 'ArrowLeft') blaettere(nr - 1); if (e.key === 'Escape') schleier.onclick(); });
+const passe = () => $('buehne').style.zoom = Math.min(innerWidth / 1700, (innerHeight - (window.LEISTE || 0)) / 1000);
+addEventListener('resize', passe); passe();
+// #kapitel=horde | #held=h_krieger&karte=3
+const p = new URLSearchParams(location.hash.slice(1));
+blaettere(Math.max(0, SEITEN.findIndex(s => p.has('held') ? s.held?.key === p.get('held') : s.kapitel?.fraktion === p.get('kapitel'))));
+if (p.has('karte') && SEITEN[nr].held) zeige(+p.get('karte'));
+</script>
+</body>
+</html>
